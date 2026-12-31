@@ -1,0 +1,174 @@
+blueprint:
+  name: Centro Controllo UPS - Notifiche (DomHouse.it)
+  description: >
+    Smista gli avvisi di **Centro Controllo UPS** su push, Google e Alexa:
+    **interruzione energia**, **energia ripristinata** (con durata del blackout),
+    **errore connessione UPS**, **batteria sotto soglia** e
+    **spegnimento controllato del server**.
+
+    Un solo blueprint per tutti gli UPS: i testi e i canali abilitati arrivano
+    già pronti dall'integrazione. Quali avvisi ricevere si decide per ogni UPS
+    dagli switch *Notifica energia*, *Notifica batteria sotto soglia* e
+    *Spegnimento controllato server*; i canali dagli switch
+    *Notifica push / Google / Alexa*. Gli avvisi vocali rispettano la fascia
+    oraria impostata nell'integrazione, il push arriva sempre.
+
+    Scegli solo i target su cui inviare. Lascia vuoto un canale per non usarlo.
+
+    ⚙️ **Versione**: 1.1.1
+
+    👨‍💻 **Sviluppatore**: Salvatore Lentini
+
+    🌐 **Sito Web**: [www.domhouse.it](https://domhouse.it)
+  domain: automation
+  author: DomHouse.it
+  source_url: https://github.com/SalvatoreITA/Centro-Controllo-UPS/blob/main/blueprints/automation/domhouse/centro_controllo_ups_notifiche.yaml
+  input:
+    ups:
+      name: UPS (opzionale)
+      description: Limita le notifiche a questi UPS. Vuoto = tutti.
+      default: []
+      selector:
+        device:
+          integration: centro_controllo_ups
+          multiple: true
+    notify_devices:
+      name: Dispositivi notifica push (App Home Assistant)
+      description: >
+        Seleziona dalla tendina uno o più smartphone/tablet configurati con l'app Home Assistant.
+      default: []
+      selector:
+        device:
+          integration: mobile_app
+          multiple: true
+    notify_service:
+      name: Altri servizi notifica push (Opzionale / Avanzato)
+      description: >
+        Usa questo campo solo per servizi notify non legati all'app (es. Telegram, gruppi notify).
+        Scrivi il nome completo (es. notify.telegram) e premi Invio. Lascia vuoto se usi già la tendina qui sopra.
+      default: []
+      selector:
+        select:
+          options: []
+          multiple: true
+          custom_value: true
+    google_player:
+      name: Google - Media player
+      default: []
+      selector:
+        entity:
+          domain: media_player
+          multiple: true
+    tts_engine:
+      name: Google - Motore TTS
+      description: "Es. tts.google_translate_it_it"
+      default: ""
+      selector:
+        entity:
+          domain: tts
+    alexa_player:
+      name: Alexa - Media player (Alexa Media Player)
+      default: []
+      selector:
+        entity:
+          integration: alexa_media
+          domain: media_player
+          multiple: true
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+trigger:
+  - platform: event
+    event_type: centro_controllo_ups_evento
+
+variables:
+  ups_filter: !input ups
+  dev_push: !input notify_devices
+  svc_push: !input notify_service
+  google_player: !input google_player
+  tts_engine: !input tts_engine
+  alexa_player: !input alexa_player
+  ev: "{{ trigger.event.data }}"
+  # Converte i telefoni scelti dalla tendina in servizi notify.mobile_app_...
+  dev_push_list: >-
+    {% set ns = namespace(services=[]) %}
+    {% for dev in dev_push or [] %}
+      {% set dev_name = device_attr(dev, 'name') %}
+      {% if dev_name %}
+        {% set ns.services = ns.services + ['notify.mobile_app_' ~ slugify(dev_name)] %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.services }}
+  # Servizi scritti a mano: accetta anche senza "notify." davanti
+  manual_push_list: >-
+    {% set s = svc_push or [] %}
+    {% if s is string %}{% set s = s.split(',') %}{% endif %}
+    {% set ns = namespace(services=[]) %}
+    {% for x in s %}
+      {% set x = x | trim %}
+      {% if x %}
+        {% set ns.services = ns.services + [x if x.startswith('notify.') else 'notify.' ~ x] %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.services }}
+  push_list: "{{ (dev_push_list + manual_push_list) | unique | list }}"
+  ups_ok: >-
+    {% set ns = namespace(ok=(ups_filter | count == 0)) %}
+    {% for dev in ups_filter %}
+      {% for id in device_attr(dev, 'identifiers') or [] %}
+        {% if id[1] == ev.entry_id %}{% set ns.ok = true %}{% endif %}
+      {% endfor %}
+    {% endfor %}
+    {{ ns.ok }}
+
+condition:
+  - condition: template
+    value_template: "{{ ev.notifica_abilitata and ups_ok }}"
+
+action:
+  - parallel:
+      # ---------------- Push (sempre, anche fuori fascia)
+      - if:
+          - "{{ ev.notifica_push and push_list | count > 0 }}"
+        then:
+          - repeat:
+              for_each: "{{ push_list }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    title: "{{ ev.titolo }}"
+                    message: "{{ ev.messaggio }}"
+                    data:
+                      tag: "ups_{{ ev.slug }}_{{ ev.tipo }}"
+                      priority: high
+                      ttl: 0
+                      push:
+                        interruption-level: time-sensitive
+
+      # ---------------- Google (solo in fascia oraria)
+      - if:
+          - "{{ ev.notifica_google and ev.in_fascia and google_player | count > 0 and tts_engine not in [none, ''] }}"
+        then:
+          - action: tts.speak
+            continue_on_error: true
+            target:
+              entity_id: "{{ tts_engine }}"
+            data:
+              media_player_entity_id: "{{ google_player }}"
+              message: "{{ ev.messaggio_vocale }}"
+
+      # ---------------- Alexa (solo in fascia oraria)
+      - if:
+          - "{{ ev.notifica_alexa and ev.in_fascia and alexa_player | count > 0 }}"
+        then:
+          - action: notify.alexa_media
+            continue_on_error: true
+            data:
+              target: "{{ alexa_player }}"
+              message: "{{ ev.messaggio_vocale }}"
+              data:
+                type: announce
+                method: spoken

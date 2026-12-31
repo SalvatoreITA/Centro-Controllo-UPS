@@ -1,0 +1,157 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuovo UPS",
+        "description": "Scegli il sensore di stato dell'UPS (NUT: es. *Dati di stato* con OL/OB) e il sensore della carica batteria. Carico e tensioni sono opzionali. Soglie, notifiche e spegnimento controllato si regolano poi dalle entità.",
+        "data": {
+          "nome": "Nome UPS (es. Tecnoware)",
+          "sensore_stato": "Sensore stato UPS (OL / OB)",
+          "sensore_batteria": "Sensore carica batteria (%)",
+          "sensore_carico": "Sensore carico (%) – opzionale",
+          "sensore_tensione_ingresso": "Sensore tensione ingresso (V) – opzionale",
+          "sensore_tensione_uscita": "Sensore tensione uscita (V) – opzionale"
+        }
+      }
+    },
+    "error": {
+      "nome_vuoto": "Inserisci un nome.",
+      "stessa_entita": "Sensore stato e sensore batteria devono essere entità diverse."
+    },
+    "abort": {
+      "already_configured": "Esiste già un UPS con questo nome."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modifica UPS",
+        "data": {
+          "sensore_stato": "Sensore stato UPS (OL / OB)",
+          "sensore_batteria": "Sensore carica batteria (%)",
+          "sensore_carico": "Sensore carico (%) – opzionale",
+          "sensore_tensione_ingresso": "Sensore tensione ingresso (V) – opzionale",
+          "sensore_tensione_uscita": "Sensore tensione uscita (V) – opzionale"
+        }
+      }
+    },
+    "error": {
+      "stessa_entita": "Sensore stato e sensore batteria devono essere entità diverse."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "alimentazione": {
+        "name": "Alimentazione",
+        "state": {
+          "rete": "Rete elettrica",
+          "batteria": "Batteria",
+          "non_disponibile": "Non disponibile"
+        }
+      },
+      "batteria": {
+        "name": "Batteria"
+      },
+      "carico": {
+        "name": "Carico"
+      },
+      "tensione_ingresso": {
+        "name": "Tensione ingresso"
+      },
+      "tensione_uscita": {
+        "name": "Tensione uscita"
+      },
+      "durata_blackout": {
+        "name": "Durata blackout in corso"
+      },
+      "durata_ultimo_blackout": {
+        "name": "Durata ultimo blackout"
+      },
+      "data_ultimo_blackout": {
+        "name": "Ultimo blackout"
+      },
+      "data_ripristino_energia": {
+        "name": "Ripristino energia"
+      },
+      "blackout_oggi": {
+        "name": "Blackout oggi"
+      },
+      "blackout_ieri": {
+        "name": "Blackout ieri"
+      },
+      "blackout_mese": {
+        "name": "Blackout mese"
+      },
+      "blackout_anno": {
+        "name": "Blackout anno"
+      },
+      "blackout_totali": {
+        "name": "Blackout totali"
+      },
+      "data_reset": {
+        "name": "Data reset statistiche"
+      }
+    },
+    "binary_sensor": {
+      "blackout_in_corso": {
+        "name": "Blackout in corso"
+      },
+      "connessione_ups": {
+        "name": "Connessione UPS"
+      }
+    },
+    "switch": {
+      "notifica_energia": {
+        "name": "Notifica energia"
+      },
+      "notifica_batteria_sotto_soglia": {
+        "name": "Notifica batteria sotto soglia"
+      },
+      "spegnimento_controllato": {
+        "name": "Spegnimento controllato server"
+      },
+      "notifica_push": {
+        "name": "Notifica push"
+      },
+      "notifica_google": {
+        "name": "Notifica Google"
+      },
+      "notifica_alexa": {
+        "name": "Notifica Alexa"
+      }
+    },
+    "number": {
+      "soglia_avviso_batteria": {
+        "name": "Soglia avviso batteria"
+      },
+      "soglia_spegnimento": {
+        "name": "Soglia spegnimento server"
+      }
+    },
+    "time": {
+      "orario_inizio_notifiche": {
+        "name": "Orario inizio notifiche vocali"
+      },
+      "orario_fine_notifiche": {
+        "name": "Orario fine notifiche vocali"
+      }
+    },
+    "button": {
+      "reset_statistiche": {
+        "name": "Reset statistiche"
+      }
+    }
+  },
+  "services": {
+    "reset_statistiche": {
+      "name": "Reset statistiche",
+      "description": "Azzera i contatori blackout (oggi, ieri, mese, anno, totali) e le date. Senza UPS azzera tutti.",
+      "fields": {
+        "config_entry_id": {
+          "name": "UPS",
+          "description": "UPS da azzerare (vuoto = tutti)."
+        }
+      }
+    }
+  }
+}

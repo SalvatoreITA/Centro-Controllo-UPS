@@ -1,0 +1,13 @@
+{
+  "domain": "centro_controllo_ups",
+  "name": "Centro Controllo UPS",
+  "codeowners": ["@SalvatoreITA"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/SalvatoreITA/Centro-Controllo-UPS",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/SalvatoreITA/Centro-Controllo-UPS/issues",
+  "requirements": [],
+  "version": "2.0.1"
+}

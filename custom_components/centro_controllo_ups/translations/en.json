@@ -1,0 +1,157 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "New UPS",
+        "description": "Pick the UPS status sensor (NUT: e.g. *Status data* with OL/OB) and the battery charge sensor. Load and voltages are optional. Thresholds, notifications and controlled shutdown are then set from the entities.",
+        "data": {
+          "nome": "UPS name (e.g. Tecnoware)",
+          "sensore_stato": "UPS status sensor (OL / OB)",
+          "sensore_batteria": "Battery charge sensor (%)",
+          "sensore_carico": "Load sensor (%) – optional",
+          "sensore_tensione_ingresso": "Input voltage sensor (V) – optional",
+          "sensore_tensione_uscita": "Output voltage sensor (V) – optional"
+        }
+      }
+    },
+    "error": {
+      "nome_vuoto": "Enter a name.",
+      "stessa_entita": "Status and battery sensors must be different entities."
+    },
+    "abort": {
+      "already_configured": "A UPS with this name already exists."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit UPS",
+        "data": {
+          "sensore_stato": "UPS status sensor (OL / OB)",
+          "sensore_batteria": "Battery charge sensor (%)",
+          "sensore_carico": "Load sensor (%) – optional",
+          "sensore_tensione_ingresso": "Input voltage sensor (V) – optional",
+          "sensore_tensione_uscita": "Output voltage sensor (V) – optional"
+        }
+      }
+    },
+    "error": {
+      "stessa_entita": "Status and battery sensors must be different entities."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "alimentazione": {
+        "name": "Power source",
+        "state": {
+          "rete": "Mains",
+          "batteria": "Battery",
+          "non_disponibile": "Unavailable"
+        }
+      },
+      "batteria": {
+        "name": "Battery"
+      },
+      "carico": {
+        "name": "Load"
+      },
+      "tensione_ingresso": {
+        "name": "Input voltage"
+      },
+      "tensione_uscita": {
+        "name": "Output voltage"
+      },
+      "durata_blackout": {
+        "name": "Current blackout duration"
+      },
+      "durata_ultimo_blackout": {
+        "name": "Last blackout duration"
+      },
+      "data_ultimo_blackout": {
+        "name": "Last blackout"
+      },
+      "data_ripristino_energia": {
+        "name": "Power restored"
+      },
+      "blackout_oggi": {
+        "name": "Blackouts today"
+      },
+      "blackout_ieri": {
+        "name": "Blackouts yesterday"
+      },
+      "blackout_mese": {
+        "name": "Blackouts this month"
+      },
+      "blackout_anno": {
+        "name": "Blackouts this year"
+      },
+      "blackout_totali": {
+        "name": "Total blackouts"
+      },
+      "data_reset": {
+        "name": "Statistics reset date"
+      }
+    },
+    "binary_sensor": {
+      "blackout_in_corso": {
+        "name": "Blackout in progress"
+      },
+      "connessione_ups": {
+        "name": "UPS connection"
+      }
+    },
+    "switch": {
+      "notifica_energia": {
+        "name": "Power notification"
+      },
+      "notifica_batteria_sotto_soglia": {
+        "name": "Low battery notification"
+      },
+      "spegnimento_controllato": {
+        "name": "Controlled server shutdown"
+      },
+      "notifica_push": {
+        "name": "Push notification"
+      },
+      "notifica_google": {
+        "name": "Google notification"
+      },
+      "notifica_alexa": {
+        "name": "Alexa notification"
+      }
+    },
+    "number": {
+      "soglia_avviso_batteria": {
+        "name": "Battery warning level"
+      },
+      "soglia_spegnimento": {
+        "name": "Server shutdown level"
+      }
+    },
+    "time": {
+      "orario_inizio_notifiche": {
+        "name": "Voice notifications start time"
+      },
+      "orario_fine_notifiche": {
+        "name": "Voice notifications end time"
+      }
+    },
+    "button": {
+      "reset_statistiche": {
+        "name": "Reset statistics"
+      }
+    }
+  },
+  "services": {
+    "reset_statistiche": {
+      "name": "Reset statistics",
+      "description": "Reset blackout counters (today, yesterday, month, year, total) and dates. Without a UPS, resets all.",
+      "fields": {
+        "config_entry_id": {
+          "name": "UPS",
+          "description": "UPS to reset (empty = all)."
+        }
+      }
+    }
+  }
+}
